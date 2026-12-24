@@ -1,0 +1,11 @@
+target/
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.env
+
+# Personal notes, not published
+LOCAL-TESTING.md

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet Service · Live demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f6e5c%27/%3E%3Cpath d=%27M8 12h16v10H8z%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.5%27/%3E%3Ccircle cx=%2720%27 cy=%2717%27 r=%271.8%27 fill=%27white%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Wallet Service <span class="tag">live demo</span></h1>
+    <p class="lead">Every button below calls the real REST API. Watch the balances, the ledger and the request log
+      to see retries that never pay twice, parallel transfers that never overdraw, and errors that explain themselves.</p>
+  </div>
+  <nav class="links">
+    <a href="swagger-ui.html">Swagger UI</a>
+    <a href="https://github.com/novitanurmalasari/wallet-service">Source code</a>
+  </nav>
+</header>
+
+<main>
+  <section id="empty" class="panel start" hidden>
+    <h2>Start with two fresh wallets</h2>
+    <p>Creates <b>Alice</b> and <b>Bob</b> in IDR and tops Alice up with Rp500.000.</p>
+    <button id="start" class="primary">Open the demo wallets</button>
+  </section>
+
+  <section id="demo" hidden>
+    <div class="accounts">
+      <article class="account" data-who="alice"></article>
+      <article class="account" data-who="bob"></article>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2><span class="num">1</span> Retry-safe transfer</h2>
+        <p>A phone loses its connection and sends the same payment again. The repeat carries the same
+          <code>Idempotency-Key</code>, so the server returns the first answer instead of moving the money twice.</p>
+        <label class="field">Amount (Rp)<input id="amount" type="number" min="0.01" step="0.01" value="125000"></label>
+        <label class="field">Idempotency-Key
+          <span class="keybox"><input id="key" spellcheck="false"><button id="newKey" class="ghost" type="button" title="Generate a new key">New key</button></span>
+        </label>
+        <div class="row wrap">
+          <button id="send" class="primary">Send Alice → Bob</button>
+          <button id="sendTwice">Send twice (simulate a retry)</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="num">2</span> Rush hour</h2>
+        <p>Fire <b>20 transfers of Rp50.000 at the same moment</b>, each with its own key. Row locks make them queue,
+          so the ones that fit go through, the rest are refused, and the balance never drops below zero.</p>
+        <div class="row wrap"><button id="rush" class="primary">Fire 20 parallel transfers</button></div>
+        <p id="rushResult" class="result" hidden></p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="num">3</span> Try to break it</h2>
+        <p>Each attempt is refused with a clear <code>code</code> and nothing changes in the ledger.</p>
+        <div class="row wrap">
+          <button data-break="overdraw">Withdraw more than Bob has</button>
+          <button data-break="reuse">Reuse a key for another amount</button>
+          <button data-break="self">Transfer to the same account</button>
+          <button data-break="nokey">Transfer without a key</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid two">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Statement</h2>
+          <div class="tabs" role="tablist">
+            <button role="tab" data-tab="alice" aria-selected="true">Alice</button>
+            <button role="tab" data-tab="bob" aria-selected="false">Bob</button>
+          </div>
+        </div>
+        <p id="ledgerCheck" class="check"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When</th><th>Type</th><th class="r">Amount</th><th class="r">Balance after</th><th>Description</th></tr></thead>
+            <tbody id="statement"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Request log</h2>
+          <button id="clearLog" class="ghost">Clear</button>
+        </div>
+        <ol id="log" class="log"></ol>
+      </section>
+    </div>
+
+    <p class="reset"><button id="reset" class="ghost">Start over with new wallets</button></p>
+  </section>
+</main>
+
+<script src="demo.js"></script>
+</body>
+</html>
